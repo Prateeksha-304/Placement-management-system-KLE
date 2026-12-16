@@ -5,7 +5,7 @@ const driveExpirationService = require("./driveExpirationService");
 const { nextSequentialId } = require("../utils/idGenerator");
 const { httpError } = require("../utils/httpError");
 
-const DEFAULT_ALLOWED_BRANCHES = "CSE,CSE(AI),ECE,EEE,Mech";
+const DEFAULT_ALLOWED_BRANCHES = "CSE,CSE(AI),ISE,ECE,EE(VD&T),EEE,Mech,Civil,Biotech,AR,AI&ML,DS";
 
 function buildCriteriaPayload(criteriaData, withDefaults = false) {
     const payload = {};
@@ -13,9 +13,15 @@ function buildCriteriaPayload(criteriaData, withDefaults = false) {
         payload.sem = Number(criteriaData.sem) || 7;
     }
     if (criteriaData.allowed_branch !== undefined || withDefaults) {
-        payload.allowed_branch = Array.isArray(criteriaData.allowed_branch)
-            ? criteriaData.allowed_branch.join(",")
-            : (criteriaData.allowed_branch || DEFAULT_ALLOWED_BRANCHES);
+        const rawBranches = Array.isArray(criteriaData.allowed_branch)
+            ? criteriaData.allowed_branch.map(b => String(b || "").trim()).filter(Boolean)
+            : String(criteriaData.allowed_branch || "")
+                .split(/[,;]+/)
+                .map(b => b.trim())
+                .filter(Boolean);
+        payload.allowed_branch = rawBranches.length > 0
+            ? [...new Set(rawBranches)].join(",")
+            : (withDefaults ? DEFAULT_ALLOWED_BRANCHES : "All");
     }
     if (criteriaData.min_cgpa !== undefined || withDefaults) {
         payload.min_cgpa = Number(criteriaData.min_cgpa) || 0;

@@ -8,10 +8,16 @@ export const APPLICATION_STATUS = {
 export const BRANCHES = [
   'CSE',
   'CSE(AI)',
+  'ISE',
   'ECE',
   'EE(VD&T)',
   'EEE',
-  'Mech'
+  'Mech',
+  'Civil',
+  'Biotech',
+  'AR',
+  'AI&ML',
+  'DS'
 ];
 
 export const NAV_ITEMS = {

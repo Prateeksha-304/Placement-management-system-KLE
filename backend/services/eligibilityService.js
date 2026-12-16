@@ -4,6 +4,7 @@ const companyRepository = require("../repositories/companyRepository");
 const eligibilityRepository = require("../repositories/eligibilityRepository");
 const driveExpirationService = require("./driveExpirationService");
 const { httpError } = require("../utils/httpError");
+const { isBranchEligible } = require("../utils/branchUtils");
 
 // Validates 10th (SSLC) and 12th/Diploma (PUC) thresholds from explicit fields and free-text 'other' rules
 function checkPercentageEligibility(student, criteria) {
@@ -39,13 +40,9 @@ function checkPercentageEligibility(student, criteria) {
     return true;
 }
 
-// Core PMS academic eligibility check: exact semester, allowed branch, minimum CGPA, max active backlogs, and SSLC/PUC %
 function matchesDriveCriteria(student, criteria) {
     const semesterMatch = Number(student.sem) === Number(criteria.sem);
-    const allowedBranches = String(criteria.allowed_branch || "")
-        .split(",")
-        .map((b) => b.trim().toLowerCase());
-    const branchMatch = allowedBranches.includes(String(student.branch || "").trim().toLowerCase());
+    const branchMatch = isBranchEligible(student.branch, criteria.allowed_branch);
     const cgpaMatch = Number(student.cgpa) >= Number(criteria.min_cgpa);
     const backlogMatch = Number(student.active_backlog) <= Number(criteria.max_backlog);
 

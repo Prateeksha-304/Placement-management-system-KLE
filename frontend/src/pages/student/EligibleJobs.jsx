@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useData } from '../../hooks/useData';
 import { useAuth } from '../../hooks/useAuth';
-import { checkEligibility, formatDate, isDeadlinePassed } from '../../utils/helpers';
+import { checkEligibility, formatDate, isDeadlinePassed, isBranchEligible } from '../../utils/helpers';
 import Badge from '../../components/common/Badge';
 import EmptyState from '../../components/common/EmptyState';
 
@@ -53,7 +53,7 @@ export default function EligibleJobs({ embedded = false }) {
         .toLowerCase()
         .includes(search.toLowerCase());
       const jobBranches = job.branches || job.eligibleBranches || [];
-      const matchesBranch = !branch || jobBranches.includes(branch);
+      const matchesBranch = !branch || isBranchEligible(branch, jobBranches);
       const matchesPackage = !minimumPackage || Number(job.package || 0) >= Number(minimumPackage) * 100000;
       const requiredCgpa = Number(job.minCGPA ?? job.minCgpa ?? 0);
       const matchesCgpa = !maximumCgpa || requiredCgpa <= Number(maximumCgpa === 'mine' ? student.cgpa : maximumCgpa);

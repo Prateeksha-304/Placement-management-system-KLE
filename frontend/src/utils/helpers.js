@@ -42,7 +42,52 @@ export const getStatusColor = (status) => {
   }
 };
 
-// Client-side mirror of backend drive eligibility checks: CGPA, branch, active backlogs, and SSLC/PUC %
+const BRANCH_ALIASES = {
+  cs: 'cse',
+  'computer science': 'cse',
+  'computer science & engineering': 'cse',
+  'computer science and engineering': 'cse',
+  'cse(ai)': 'cse(ai)',
+  'cse-ai': 'cse(ai)',
+  'ai&ml': 'ai&ml',
+  aiml: 'ai&ml',
+  'ai and ml': 'ai&ml',
+  'data science': 'ds',
+  'information science': 'ise',
+  'information technology': 'ise',
+  me: 'mech',
+  mechanical: 'mech',
+  'mechanical engineering': 'mech',
+  'civil engineering': 'civil',
+  bt: 'biotech',
+  biotechnology: 'biotech',
+  'automation & robotics': 'ar',
+  'automation and robotics': 'ar'
+};
+
+export const normalizeBranch = (branch) => {
+  const cleaned = String(branch || '')
+    .trim()
+    .toLowerCase()
+    .replace(/\s*([()&/,-])\s*/g, '$1')
+    .replace(/\s+/g, ' ');
+  return BRANCH_ALIASES[cleaned] || cleaned;
+};
+
+export const isBranchEligible = (studentBranch, eligibleBranches) => {
+  const list = Array.isArray(eligibleBranches)
+    ? eligibleBranches.map(b => String(b || '').trim()).filter(Boolean)
+    : String(eligibleBranches || '').split(/[,;]+/).map(b => b.trim()).filter(Boolean);
+  if (list.length === 0) return true;
+  const normalizedList = list.map(normalizeBranch);
+  if (normalizedList.some(b => b === 'all' || b === 'all branches' || b === '*')) {
+    return true;
+  }
+  const normalizedStudent = normalizeBranch(studentBranch);
+  if (!normalizedStudent) return false;
+  return normalizedList.includes(normalizedStudent);
+};
+
 export const checkEligibility = (student, job) => {
   if (!student || !job) return false;
 
@@ -51,7 +96,7 @@ export const checkEligibility = (student, job) => {
   const maxBacklogs = criteria.maxBacklogs ?? 0;
   const eligibleBranches = criteria.eligibleBranches || criteria.branches || [];
   const hasMinCgpa = Number(student.cgpa) >= Number(minCgpa);
-  const inEligibleBranch = eligibleBranches.length === 0 || eligibleBranches.includes(student.branch);
+  const inEligibleBranch = isBranchEligible(student.branch, eligibleBranches);
   const underMaxBacklogs = Number(student.backlogs || 0) <= Number(maxBacklogs);
 
   if (!hasMinCgpa || !inEligibleBranch || !underMaxBacklogs) {

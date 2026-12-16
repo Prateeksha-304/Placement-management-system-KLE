@@ -10,11 +10,21 @@ export default function PlacementOpportunityManager() {
   const [editingId, setEditingId] = useState(null);
   const [query, setQuery] = useState('');
   const [notice, setNotice] = useState('');
+  const [customBranch, setCustomBranch] = useState('');
   const company = companies.find(c => c.id === form.companyId);
   const listed = jobs.filter(j => `${j.companyName || j.company || ''} ${j.title || ''}`.toLowerCase().includes(query.toLowerCase()));
   const set = (key, value) => setForm(current => ({ ...current, [key]: value }));
   const toggleBranch = branch => set('branches', form.branches.includes(branch) ? form.branches.filter(x => x !== branch) : [...form.branches, branch]);
-  const reset = () => { setForm(blank); setEditingId(null); };
+  const addCustomBranch = () => {
+    const trimmed = customBranch.trim();
+    if (!trimmed) return;
+    if (!form.branches.some(b => b.toLowerCase() === trimmed.toLowerCase())) {
+      set('branches', [...form.branches, trimmed]);
+    }
+    setCustomBranch('');
+  };
+  const availableBranchOptions = [...new Set([...BRANCHES, ...form.branches.filter(b => b && b.toLowerCase() !== 'all')])];
+  const reset = () => { setForm(blank); setEditingId(null); setCustomBranch(''); };
   const submit = async event => {
     event.preventDefault();
     if (form.arrivalDate && form.deadline) {
@@ -84,7 +94,7 @@ export default function PlacementOpportunityManager() {
       companyId: job.companyId || companies.find(c => c.name === (job.companyName || job.company))?.id || '',
       title: job.title || '',
       packageLpa: String((Number(job.package) / 100000).toFixed(1)),
-      branches: job.branches || [],
+      branches: (job.branches || []).filter(b => String(b).toLowerCase() !== 'all'),
       minCGPA: String(job.minCGPA ?? ''),
       maxBacklogs: job.maxBacklogs ?? 0,
       minSslc: job.minSslc ?? job.min_sslc ?? 60,
@@ -114,7 +124,42 @@ export default function PlacementOpportunityManager() {
         <label className="text-sm font-medium text-gray-700">Registration status<select value={form.status} onChange={e => set('status', e.target.value)} className="input-field mt-1"><option>Active</option><option>Closed</option></select></label>
         <label className="text-sm font-medium text-gray-700 sm:col-span-2 lg:col-span-1">Description<textarea required rows={2} value={form.description} onChange={e => set('description', e.target.value)} className="input-field mt-1" placeholder="Role overview and other conditions" /></label>
       </div>
-      <fieldset><legend className="mb-2 text-sm font-medium text-gray-700">Eligible branches</legend><div className="flex flex-wrap gap-2">{BRANCHES.map(branch => <label key={branch} className={`cursor-pointer rounded-full border px-3 py-1.5 text-xs ${form.branches.includes(branch) ? 'border-indigo-600 bg-indigo-50 text-indigo-800' : 'border-gray-200 text-gray-600'}`}><input type="checkbox" className="sr-only" checked={form.branches.includes(branch)} onChange={() => toggleBranch(branch)} />{branch}</label>)}</div></fieldset>
+      <fieldset>
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <legend className="text-sm font-medium text-gray-700">
+            Eligible branches <span className="text-xs font-normal text-gray-400">({form.branches.length ? `${form.branches.length} selected` : 'All branches allowed'})</span>
+          </legend>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => set('branches', [...BRANCHES])} className="text-xs font-medium text-indigo-700 hover:underline">
+              Select all
+            </button>
+            <button type="button" onClick={() => set('branches', [])} className="text-xs font-medium text-gray-500 hover:underline">
+              Clear (All allowed)
+            </button>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {availableBranchOptions.map(branch => (
+            <label key={branch} className={`cursor-pointer rounded-full border px-3 py-1.5 text-xs transition-colors ${form.branches.includes(branch) ? 'border-indigo-600 bg-indigo-50 text-indigo-800' : 'border-gray-200 text-gray-600 hover:border-gray-300'}`}>
+              <input type="checkbox" className="sr-only" checked={form.branches.includes(branch)} onChange={() => toggleBranch(branch)} />
+              {branch}
+            </label>
+          ))}
+        </div>
+        <div className="mt-3 flex max-w-xs gap-2">
+          <input
+            type="text"
+            value={customBranch}
+            onChange={e => setCustomBranch(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addCustomBranch(); } }}
+            placeholder="Add custom branch (e.g. MCA)"
+            className="input-field py-1.5 text-xs"
+          />
+          <button type="button" onClick={addCustomBranch} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50">
+            Add
+          </button>
+        </div>
+      </fieldset>
       <div className="flex items-center justify-between gap-3 border-t border-gray-100 pt-4">{notice && <p role="status" className="text-sm font-medium text-green-700">{notice}</p>}<button className="btn btn-primary ml-auto gap-2">{editingId ? 'Save changes' : 'Publish opportunity'}</button></div>
     </form>
     <section className="space-y-4"><div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><h2 className="text-lg font-semibold text-gray-900">Published opportunities <span className="text-sm font-normal text-gray-500">({jobs.length})</span></h2><div className="relative w-full sm:max-w-sm"><input value={query} onChange={e => setQuery(e.target.value)} className="input-field" placeholder="Search company or title" /></div></div>
