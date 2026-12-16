@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+venv/
+
+# Build output
+dist/
+build/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Generated project structure
+project_structure.txt
+
+# IDE files
+.refact/
