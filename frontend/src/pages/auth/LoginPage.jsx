@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import { useTheme } from '../../hooks/useTheme';
 import './LoginPage.css';
 
 const LoginPage = () => {
@@ -13,8 +12,6 @@ const LoginPage = () => {
   const [remember, setRemember] = useState(() => Boolean(localStorage.getItem('pms_remembered_email')));
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const { theme, toggleTheme } = useTheme();
-  const dark = theme === 'dark';
 
   useEffect(() => {
     if (isAuthenticated && currentUser) navigate(`/${currentUser.role}`);
@@ -43,7 +40,7 @@ const LoginPage = () => {
     }
   };
 
-  return <main className={`login-page${dark ? ' login-page-dark' : ''}`}>
+  return <main className="login-page">
     <section className="login-visual" aria-label="KLE Technological University campus">
       <div className="login-visual-shade" />
       <div className="login-image-caption"><span className="login-caption-mark" />KLE Technological University · Hubballi</div>
@@ -51,10 +48,6 @@ const LoginPage = () => {
     </section>
 
     <section className="login-panel">
-      <button type="button" onClick={toggleTheme} className="login-theme-toggle" aria-label={`Switch to ${dark ? 'light' : 'dark'} mode`} title={`Switch to ${dark ? 'light' : 'dark'} mode`}>
-        <span>{dark ? 'Light mode' : 'Dark mode'}</span>
-      </button>
-
       <div className="login-content">
         <div className="login-brand">
           <img src="/icons/kle-tech-logo.png" alt="KLE Tech logo" />

@@ -126,14 +126,14 @@
 }
 
 :root {
-  color-scheme: dark;
-  --kle-red: #c51622;
-  --kle-red-dark: #970e18;
-  --kle-ink: #f5f5f5;
-  --kle-paper: #151515;
-  --kle-page: #0c0c0c;
-  --kle-line: #353535;
-  --kle-muted: #bcbcbc;
+  color-scheme: light;
+  --kle-red: #bd1723;
+  --kle-red-dark: #a1101a;
+  --kle-ink: #181818;
+  --kle-paper: #ffffff;
+  --kle-page: #f7f7f7;
+  --kle-line: #e4e4e4;
+  --kle-muted: #626262;
 }
 
 :root[data-theme="light"] {
@@ -150,29 +150,6 @@
 html, body, #root { min-height: 100%; }
 body { background: var(--kle-page); color: var(--kle-ink); transition: background-color 160ms ease, color 160ms ease; }
 ::selection { background: #a10f19; color: #fff; }
-
-:root[data-theme="dark"] [class*="bg-white"], :root[data-theme="dark"] [class*="bg-gray-50"], :root[data-theme="dark"] [class*="bg-gray-100"],
-:root[data-theme="dark"] [class*="bg-[#f8f9fa]"],
-:root[data-theme="dark"] [class*="bg-indigo-50"], :root[data-theme="dark"] [class*="bg-blue-50"], :root[data-theme="dark"] [class*="bg-green-50"],
-:root[data-theme="dark"] [class*="bg-emerald-50"], :root[data-theme="dark"] [class*="bg-yellow-50"], :root[data-theme="dark"] [class*="bg-amber-50"],
-:root[data-theme="dark"] [class*="bg-orange-50"], :root[data-theme="dark"] [class*="bg-purple-50"] { background-color: #151515 !important; }
-:root[data-theme="dark"] [class*="bg-indigo-100"], :root[data-theme="dark"] [class*="bg-blue-100"], :root[data-theme="dark"] [class*="bg-green-100"],
-:root[data-theme="dark"] [class*="bg-emerald-100"], :root[data-theme="dark"] [class*="bg-yellow-100"], :root[data-theme="dark"] [class*="bg-amber-100"],
-:root[data-theme="dark"] [class*="bg-orange-100"], :root[data-theme="dark"] [class*="bg-purple-100"] { background-color: #3a1115 !important; }
-:root[data-theme="dark"] [class*="text-gray-900"], :root[data-theme="dark"] [class*="text-gray-800"], :root[data-theme="dark"] [class*="text-gray-700"] { color: #f4f4f4 !important; }
-:root[data-theme="dark"] [class*="text-gray-600"], :root[data-theme="dark"] [class*="text-gray-500"], :root[data-theme="dark"] [class*="text-gray-400"] { color: #bcbcbc !important; }
-:root[data-theme="dark"] [class*="text-indigo-"], :root[data-theme="dark"] [class*="text-blue-"], :root[data-theme="dark"] [class*="text-green-"],
-:root[data-theme="dark"] [class*="text-emerald-"], :root[data-theme="dark"] [class*="text-yellow-"], :root[data-theme="dark"] [class*="text-amber-"],
-:root[data-theme="dark"] [class*="text-orange-"], :root[data-theme="dark"] [class*="text-purple-"] { color: #f06a72 !important; }
-:root[data-theme="dark"] [class~="bg-indigo-600"], :root[data-theme="dark"] [class~="bg-indigo-700"], :root[data-theme="dark"] [class~="bg-blue-600"],
-:root[data-theme="dark"] [class~="bg-green-600"], :root[data-theme="dark"] [class~="bg-emerald-600"], :root[data-theme="dark"] [class~="bg-red-600"] { background-color: var(--kle-red) !important; }
-:root[data-theme="dark"] [class*="border-gray-"], :root[data-theme="dark"] [class*="border-indigo-"], :root[data-theme="dark"] [class*="border-blue-"],
-:root[data-theme="dark"] [class*="border-green-"], :root[data-theme="dark"] [class*="border-emerald-"], :root[data-theme="dark"] [class*="border-yellow-"],
-:root[data-theme="dark"] [class*="border-amber-"], :root[data-theme="dark"] [class*="border-orange-"], :root[data-theme="dark"] [class*="border-purple-"] { border-color: #353535 !important; }
-:root[data-theme="dark"] [class*="border-red-"] { border-color: #71131a !important; }
-:root[data-theme="dark"] input:not([type="checkbox"]), :root[data-theme="dark"] select, :root[data-theme="dark"] textarea { background-color: #101010; color: #f5f5f5; border-color: #444; }
-:root[data-theme="dark"] option { background: #101010; color: #f5f5f5; }
-:root[data-theme="dark"] ::placeholder { color: #8a8a8a; }
 
 :root[data-theme="light"] [class~="bg-black"], :root[data-theme="light"] [class~="bg-[#111111]"], :root[data-theme="light"] [class~="bg-[#151515]"],
 :root[data-theme="light"] [class~="bg-[#101010]"], :root[data-theme="light"] [class~="bg-[#0c0c0c]"] { background-color: #ffffff !important; }

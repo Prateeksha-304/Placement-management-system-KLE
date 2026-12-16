@@ -3,6 +3,10 @@ import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import './index.css'
 
+document.documentElement.dataset.theme = 'light';
+localStorage.setItem('pms_theme', 'light');
+localStorage.removeItem('pms_login_theme');
+
 const initCapacitor = async () => {
   try {
     if (window.Capacitor?.isNativePlatform()) {
