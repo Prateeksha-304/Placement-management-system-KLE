@@ -54,7 +54,7 @@ export default function StudentDashboard() {
       </header>
 
       {upcomingDeadlines.length > 0 && (
-        <section aria-label="Upcoming registration deadlines" className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5">
+        <section aria-label="Upcoming registration deadlines" className="animate-slide-down rounded-2xl border border-amber-200 bg-amber-50/70 p-5">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-sm font-bold uppercase tracking-wider text-amber-900">
@@ -97,7 +97,7 @@ export default function StudentDashboard() {
               <article
                 key={company.id}
                 onClick={() => toggleCompany(company.id)}
-                className={`flex flex-col cursor-pointer rounded-xl border bg-white p-5 shadow-sm transition-all hover:border-red-600 hover:shadow-md ${
+                className={`hover-lift flex flex-col cursor-pointer rounded-xl border bg-white p-5 shadow-sm hover:border-red-600 hover:shadow-md ${
                   isExpanded ? 'border-red-600 ring-1 ring-red-600' : 'border-gray-200'
                 }`}
               >
@@ -127,7 +127,7 @@ export default function StudentDashboard() {
 
                 {isExpanded && (
                   <div
-                    className="mt-3 space-y-3 border-t border-gray-100 pt-3"
+                    className="animate-slide-down mt-3 space-y-3 border-t border-gray-100 pt-3"
                     onClick={e => e.stopPropagation()}
                   >
                     {company.opportunities.length ? (
