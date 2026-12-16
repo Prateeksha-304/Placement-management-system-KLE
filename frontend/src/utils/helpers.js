@@ -87,3 +87,25 @@ export const checkEligibility = (student, job) => {
 export const generateId = () => {
   return Math.random().toString(36).substring(2, 10).toUpperCase();
 };
+
+export const getDaysUntilDeadline = (dateValue) => {
+  if (!dateValue) return null;
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(String(dateValue));
+  const deadline = new Date(dateOnly ? `${dateValue}T23:59:59` : dateValue);
+  if (Number.isNaN(deadline.getTime())) return null;
+  const diffMs = deadline.getTime() - Date.now();
+  if (diffMs < 0) return -1;
+  return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+};
+
+export const exportToCsv = (filename, headers, rows) => {
+  const escape = value => `"${String(value ?? '').replaceAll('"', '""')}"`;
+  const csv = [headers, ...rows].map(line => line.map(escape).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+};

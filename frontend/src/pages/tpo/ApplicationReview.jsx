@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useData } from '../../hooks/useData';
 import { BRANCHES } from '../../utils/constants';
-import { formatDate } from '../../utils/helpers';
+import { formatDate, exportToCsv } from '../../utils/helpers';
 
 const statuses = ['Applied', 'Selected', 'Rejected'];
 const PAGE_SIZE = 20;
@@ -119,6 +119,24 @@ export default function ApplicationReview() {
     }
   };
 
+  const handleExportCsv = () => {
+    const headers = ['Application ID', 'USN', 'Student Name', 'Branch', 'CGPA', 'Company', 'Drive', 'Role', 'Package (LPA)', 'Status', 'Applied Date'];
+    const exportRows = rows.map(r => [
+      r.app_id || r.id,
+      r.student.usn,
+      r.student.name,
+      r.student.branch,
+      r.student.cgpa,
+      r.drive.companyName,
+      r.drive.name,
+      r.drive.role,
+      r.drive.packageLpa,
+      r.status,
+      r.appliedDate || r.date || ''
+    ]);
+    exportToCsv(`applications-${new Date().toISOString().slice(0, 10)}.csv`, headers, exportRows);
+  };
+
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       <header className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -128,6 +146,14 @@ export default function ApplicationReview() {
             Review student applications, inspect complete profiles including DOB, and manage hiring outcomes.
           </p>
         </div>
+        <button
+          type="button"
+          onClick={handleExportCsv}
+          disabled={!rows.length}
+          className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          Export CSV ({rows.length})
+        </button>
       </header>
 
       {feedbackMessage && (

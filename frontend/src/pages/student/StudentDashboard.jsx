@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { useData } from '../../hooks/useData';
-import { formatDate } from '../../utils/helpers';
+import { formatDate, getDaysUntilDeadline, checkEligibility } from '../../utils/helpers';
 import Badge from '../../components/common/Badge';
 
 export default function StudentDashboard() {
@@ -21,6 +22,22 @@ export default function StudentDashboard() {
     opportunities: jobs.filter(job => job.companyId === company.id)
   }));
 
+  const upcomingDeadlines = jobs
+    .filter(job => {
+      if (job.status === 'Closed') return false;
+      const alreadyApplied = myApplications.some(app => app.jobId === job.id || app.driveId === job.id);
+      if (alreadyApplied) return false;
+      if (student?.usn && !checkEligibility(student, job)) return false;
+      const daysLeft = getDaysUntilDeadline(job.deadline);
+      return daysLeft !== null && daysLeft >= 0 && daysLeft <= 7;
+    })
+    .map(job => ({
+      ...job,
+      daysLeft: getDaysUntilDeadline(job.deadline),
+      companyLabel: companies.find(c => c.id === job.companyId)?.name || job.companyName || job.company || 'Company'
+    }))
+    .sort((a, b) => a.daysLeft - b.daysLeft);
+
   const toggleCompany = companyId => {
     setExpandedCompanyId(prev => (prev === companyId ? null : companyId));
   };
@@ -35,6 +52,42 @@ export default function StudentDashboard() {
           Participating placement companies. Click any company to view its placement drives.
         </p>
       </header>
+
+      {upcomingDeadlines.length > 0 && (
+        <section aria-label="Upcoming registration deadlines" className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-sm font-bold uppercase tracking-wider text-amber-900">
+                Closing Soon ({upcomingDeadlines.length})
+              </h2>
+              <p className="text-xs text-amber-800">
+                Eligible placement drives with registration deadlines in the next 7 days.
+              </p>
+            </div>
+            <Link
+              to="/student/jobs"
+              className="text-xs font-semibold text-red-800 hover:underline"
+            >
+              View eligible drives
+            </Link>
+          </div>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {upcomingDeadlines.slice(0, 6).map(job => (
+              <div key={job.id} className="flex items-center justify-between rounded-xl border border-amber-200 bg-white px-4 py-3">
+                <div className="min-w-0 pr-3">
+                  <p className="truncate text-sm font-semibold text-gray-900">{job.companyLabel}</p>
+                  <p className="truncate text-xs text-gray-500">{job.title || job.role}</p>
+                </div>
+                <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${
+                  job.daysLeft <= 1 ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-900'
+                }`}>
+                  {job.daysLeft === 0 ? 'Closes today' : job.daysLeft === 1 ? '1 day left' : `${job.daysLeft} days left`}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {visibleCompanies.length ? (
         <section aria-label="Participating companies" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

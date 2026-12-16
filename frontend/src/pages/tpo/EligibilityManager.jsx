@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useData } from '../../hooks/useData';
-import { checkEligibility } from '../../utils/helpers';
+import { checkEligibility, exportToCsv } from '../../utils/helpers';
 
 export default function EligibilityManager() {
   const { jobs, students } = useData();
@@ -23,6 +23,24 @@ export default function EligibilityManager() {
     if (!job) return [];
     return students.filter(student => checkEligibility(student, job));
   }, [job, students]);
+
+  const handleExportEligible = () => {
+    if (!job || !eligibleStudents.length) return;
+    const headers = ['USN', 'Student Name', 'Branch', 'CGPA', '10th %', '12th %', 'Active Backlogs', 'Email', 'Phone'];
+    const rows = eligibleStudents.map(s => [
+      s.usn,
+      s.name,
+      s.branch,
+      s.cgpa,
+      s.sslcPercentage || s.sslc_percentage || '',
+      s.pucPercentage || s.puc_percentage || '',
+      s.backlogs ?? 0,
+      s.email || '',
+      s.phone || ''
+    ]);
+    const safeTitle = String(job.companyName || job.company || 'drive').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+    exportToCsv(`eligible-students-${safeTitle}.csv`, headers, rows);
+  };
 
   return (
     <div className="space-y-6">
@@ -130,13 +148,23 @@ export default function EligibilityManager() {
           </section>
 
           <section className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-            <div className="border-b border-gray-100 p-5">
-              <h2 className="flex items-center gap-2 font-semibold text-gray-900">
-                Eligible students
-              </h2>
-              <p className="mt-1 text-sm text-gray-500">
-                Students meeting these criteria fetched directly from Supabase.
-              </p>
+            <div className="flex flex-col gap-3 border-b border-gray-100 p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="flex items-center gap-2 font-semibold text-gray-900">
+                  Eligible students
+                </h2>
+                <p className="mt-1 text-sm text-gray-500">
+                  Students meeting these criteria fetched directly from Supabase.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleExportEligible}
+                disabled={!eligibleStudents.length}
+                className="rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 shadow-sm transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Export CSV ({eligibleStudents.length})
+              </button>
             </div>
 
             <div className="overflow-x-auto">
