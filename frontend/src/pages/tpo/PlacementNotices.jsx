@@ -57,6 +57,7 @@ export default function PlacementNotices() {
   const [message, setMessage] = useState('');
   const [saved, setSaved] = useState('');
   const [error, setError] = useState('');
+  const [noticeQuery, setNoticeQuery] = useState('');
 
   const companyJobs = useMemo(() => jobs.filter(job => !companyId || job.companyId === companyId), [jobs, companyId]);
   const selectedJob = jobs.find(job => job.id === jobId);
@@ -91,8 +92,12 @@ export default function PlacementNotices() {
       if (existing) existing.recipientCount += item.userId === 'all' ? students.length : 1;
       else batches.set(key, { ...item, recipientCount: item.userId === 'all' ? students.length : 1 });
     });
-    return [...batches.values()].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)).slice(0, 20);
-  }, [notifications, students.length]);
+    const q = noticeQuery.trim().toLowerCase();
+    return [...batches.values()]
+      .filter(n => !q || `${n.title || ''} ${n.message || ''}`.toLowerCase().includes(q))
+      .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+      .slice(0, 20);
+  }, [notifications, students.length, noticeQuery]);
 
   const publish = event => {
     event.preventDefault();
@@ -144,6 +149,18 @@ export default function PlacementNotices() {
       <div className="flex flex-col gap-3 border-t border-gray-100 pt-4 sm:flex-row sm:items-center sm:justify-between"><p role="status" className="text-sm font-medium text-green-700">{saved}</p><button className="btn btn-primary gap-2">Send notice</button></div>
       {error && <p role="alert" className="text-sm font-medium text-red-700">{error}</p>}
     </form>
-    <section className="space-y-3"><h2 className="text-lg font-semibold text-gray-900">Recent notices</h2>{recentNotices.map(item => <article key={item.noticeBatchId || item.id} className="flex gap-3 rounded-xl border border-gray-200 bg-white p-4"><div className="min-w-0 flex-1"><h3 className="font-semibold text-gray-900">{item.title}</h3><p className="mt-1 whitespace-pre-line text-sm text-gray-600">{item.message}</p><p className="mt-2 text-xs text-gray-500">{item.createdAt ? new Date(item.createdAt).toLocaleString() : ''} · Sent to {item.recipientCount} students</p></div></article>)}{!recentNotices.length && <p className="rounded-xl border border-dashed border-gray-300 bg-white p-8 text-center text-sm text-gray-500">No placement notices sent yet.</p>}</section>
+    <section className="space-y-3">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <h2 className="text-lg font-semibold text-gray-900">Recent notices ({recentNotices.length})</h2>
+        <input
+          type="text"
+          value={noticeQuery}
+          onChange={e => setNoticeQuery(e.target.value)}
+          placeholder="Search sent notices..."
+          className="input-field sm:max-w-xs"
+        />
+      </div>
+      {recentNotices.map(item => <article key={item.noticeBatchId || item.id} className="flex gap-3 rounded-xl border border-gray-200 bg-white p-4"><div className="min-w-0 flex-1"><h3 className="font-semibold text-gray-900">{item.title}</h3><p className="mt-1 whitespace-pre-line text-sm text-gray-600">{item.message}</p><p className="mt-2 text-xs text-gray-500">{item.createdAt ? new Date(item.createdAt).toLocaleString() : ''} · Sent to {item.recipientCount} students</p></div></article>)}{!recentNotices.length && <p className="rounded-xl border border-dashed border-gray-300 bg-white p-8 text-center text-sm text-gray-500">No placement notices match your search.</p>}
+    </section>
   </div>;
 }

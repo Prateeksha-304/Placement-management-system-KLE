@@ -167,6 +167,16 @@ export default function EligibleJobs({ embedded = false }) {
         </p>
       </header>
 
+      {isPlacedStudent && minimumPackageAfterSelection > 0 && (
+        <div className="animate-slide-down rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-sm text-amber-900">
+          <span className="font-semibold">Already Placed (40% Upgrade Rule):</span>{' '}
+          Your current selected offer is{' '}
+          <strong>₹{(Math.max(...selectedPackages) / 100000).toFixed(2)} LPA</strong>.
+          You can apply to new drives offering at least{' '}
+          <strong>₹{(minimumPackageAfterSelection / 100000).toFixed(2)} LPA</strong>.
+        </div>
+      )}
+
       <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:flex-row">
         <div className="relative flex-1">
           <input
