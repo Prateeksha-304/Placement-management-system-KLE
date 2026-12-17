@@ -389,6 +389,17 @@ export const DataProvider = ({ children }) => {
     }
   };
 
+  const withdrawApplication = async (id) => {
+    try {
+      const updated = await applicationApi.withdraw(id);
+      await refreshData();
+      return updated;
+    } catch (err) {
+      alert(`Failed to withdraw application: ${err.message}`);
+      throw err;
+    }
+  };
+
   const markNotificationRead = async (id) => {
     try {
       await notificationApi.markRead(id);
@@ -456,6 +467,7 @@ export const DataProvider = ({ children }) => {
     applications: data.applications,
     addApplication,
     updateApplication,
+    withdrawApplication,
 
     notifications: data.notifications,
     placementHistory: data.placementHistory,

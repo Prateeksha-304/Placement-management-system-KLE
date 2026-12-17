@@ -1,14 +1,25 @@
 import React, { useMemo, useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import { useData } from '../../hooks/useData';
-import { formatDate, getStatusColor } from '../../utils/helpers';
+import { formatDate, getStatusColor, isDeadlinePassed } from '../../utils/helpers';
 import Badge from '../../components/common/Badge';
 import EmptyState from '../../components/common/EmptyState';
 
 const MyApplications = () => {
   const { currentUser } = useAuth();
-  const { applications, jobs } = useData();
+  const { applications, jobs, withdrawApplication } = useData();
   const [statusFilter, setStatusFilter] = useState('All');
+  const [withdrawingId, setWithdrawingId] = useState(null);
+
+  const handleWithdraw = async (appId, companyName) => {
+    if (!window.confirm(`Withdraw your application for ${companyName || 'this drive'}?`)) return;
+    try {
+      setWithdrawingId(appId);
+      await withdrawApplication(appId);
+    } finally {
+      setWithdrawingId(null);
+    }
+  };
 
   const myApplications = useMemo(() => {
     return applications
@@ -66,6 +77,7 @@ const MyApplications = () => {
             <option value="Applied">Applied</option>
             <option value="Selected">Selected</option>
             <option value="Rejected">Rejected</option>
+            <option value="Withdrawn">Withdrawn</option>
           </select>
         </div>
       </div>
@@ -83,15 +95,20 @@ const MyApplications = () => {
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Company & Role</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Applied Date</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
-                {myApplications.map((app) => (
-                  <tr key={app.id} className="hover:bg-gray-50 transition-colors cursor-pointer">
+                {myApplications.map((app) => {
+                  const appId = app.app_id || app.id;
+                  const companyLabel = app.job?.companyName || app.job?.company || app.companyName || 'Unknown Company';
+                  const canWithdraw = app.status === 'Applied' && !(app.job?.status === 'Closed' || isDeadlinePassed(app.job?.deadline));
+                  return (
+                  <tr key={appId} className="hover:bg-gray-50 transition-colors">
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
                         <div className="ml-4">
-                          <div className="text-sm font-medium text-gray-900">{app.job?.companyName || app.job?.company || app.companyName || 'Unknown Company'}</div>
+                          <div className="text-sm font-medium text-gray-900">{companyLabel}</div>
                           <div className="text-sm text-gray-500">{app.job?.title || app.jobTitle || 'Unknown Role'}</div>
                         </div>
                       </div>
@@ -104,8 +121,23 @@ const MyApplications = () => {
                     <td className="px-6 py-4 whitespace-nowrap">
                       <Badge text={app.status} color={getStatusColor(app.status)} />
                     </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm">
+                      {canWithdraw ? (
+                        <button
+                          type="button"
+                          disabled={withdrawingId === appId}
+                          onClick={() => handleWithdraw(appId, companyLabel)}
+                          className="rounded-lg border border-red-200 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
+                        >
+                          {withdrawingId === appId ? 'Withdrawing…' : 'Withdraw'}
+                        </button>
+                      ) : (
+                        <span className="text-xs text-gray-400">—</span>
+                      )}
+                    </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

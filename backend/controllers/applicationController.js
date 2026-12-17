@@ -37,6 +37,12 @@ const applicationController = {
         const changedBy = req.user.name || "Placement Officer";
         const updated = await applicationService.updateStatus(appId, status, changedBy);
         return successResponse(res, `Application status updated to ${status}`, updated, 200);
+    },
+
+    async withdraw(req, res) {
+        const studentUsn = requireStudentUsn(req);
+        const updated = await applicationService.withdrawApplication(req.params.id, studentUsn);
+        return successResponse(res, "Application withdrawn successfully", updated, 200);
     }
 };
 

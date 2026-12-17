@@ -17,9 +17,11 @@ export default function ApplicationReview() {
   const [activeModalApp, setActiveModalApp] = useState(null);
   const [feedbackMessage, setFeedbackMessage] = useState('');
   const [isUpdating, setIsUpdating] = useState(false);
+  const [selectedIds, setSelectedIds] = useState([]);
 
   useEffect(() => {
     setPage(0);
+    setSelectedIds([]);
   }, [query, statusFilter, companyFilter, driveFilter, branchFilter]);
 
   const rows = useMemo(() => {
@@ -105,6 +107,41 @@ export default function ApplicationReview() {
       window.setTimeout(() => setFeedbackMessage(''), 4500);
     } catch (err) {
       setFeedbackMessage(err.message || 'Failed to update application status.');
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  const toggleSelectRow = id => {
+    setSelectedIds(prev => (prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]));
+  };
+
+  const allVisibleSelected = visibleRows.length > 0 && visibleRows.every(r => selectedIds.includes(r.app_id || r.id));
+
+  const toggleSelectAllVisible = () => {
+    const visibleIds = visibleRows.map(r => r.app_id || r.id);
+    if (allVisibleSelected) {
+      setSelectedIds(prev => prev.filter(id => !visibleIds.includes(id)));
+    } else {
+      setSelectedIds(prev => [...new Set([...prev, ...visibleIds])]);
+    }
+  };
+
+  const handleBulkStatus = async newStatus => {
+    if (!selectedIds.length) return;
+    if (!window.confirm(`Mark ${selectedIds.length} selected application(s) as ${newStatus}?`)) return;
+    try {
+      setIsUpdating(true);
+      let updatedCount = 0;
+      for (const id of selectedIds) {
+        await updateApplication(id, { status: newStatus });
+        updatedCount += 1;
+      }
+      setSelectedIds([]);
+      setFeedbackMessage(`Updated ${updatedCount} application(s) to ${newStatus}.`);
+      window.setTimeout(() => setFeedbackMessage(''), 4500);
+    } catch (err) {
+      setFeedbackMessage(err.message || 'Bulk status update failed.');
     } finally {
       setIsUpdating(false);
     }
@@ -203,6 +240,40 @@ export default function ApplicationReview() {
         })}
       </div>
 
+      {selectedIds.length > 0 && (
+        <div className="animate-slide-down flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3">
+          <span className="text-sm font-semibold text-indigo-900">
+            {selectedIds.length} application{selectedIds.length === 1 ? '' : 's'} selected
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={isUpdating}
+              onClick={() => handleBulkStatus('Selected')}
+              className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+            >
+              Mark Selected
+            </button>
+            <button
+              type="button"
+              disabled={isUpdating}
+              onClick={() => handleBulkStatus('Rejected')}
+              className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+            >
+              Mark Rejected
+            </button>
+            <button
+              type="button"
+              disabled={isUpdating}
+              onClick={() => setSelectedIds([])}
+              className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+      )}
+
       <section className="rounded-xl border border-gray-200 bg-white shadow-sm">
         <div className="grid gap-3 border-b border-gray-100 p-4 sm:grid-cols-2 lg:grid-cols-5">
           <div className="relative sm:col-span-2 lg:col-span-2">
@@ -249,6 +320,15 @@ export default function ApplicationReview() {
           <table className="min-w-full divide-y divide-gray-100 text-left text-sm">
             <thead className="bg-gray-50 text-xs font-semibold uppercase tracking-wider text-gray-500">
               <tr>
+                <th className="w-10 px-4 py-3">
+                  <input
+                    type="checkbox"
+                    checked={allVisibleSelected}
+                    onChange={toggleSelectAllVisible}
+                    aria-label="Select all visible applications"
+                    className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                  />
+                </th>
                 <th className="px-4 py-3">Student Details</th>
                 <th className="px-4 py-3">Placement Drive</th>
                 <th className="px-4 py-3">Submitted</th>
@@ -258,8 +338,19 @@ export default function ApplicationReview() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {visibleRows.map(row => (
+              {visibleRows.map(row => {
+                const rowId = row.app_id || row.id;
+                return (
                 <tr key={row.id} className="hover:bg-gray-50/70 transition-colors">
+                  <td className="px-4 py-3">
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.includes(rowId)}
+                      onChange={() => toggleSelectRow(rowId)}
+                      aria-label={`Select application for ${row.student.name}`}
+                      className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                    />
+                  </td>
                   <td className="px-4 py-3">
                     <div className="flex items-start gap-2.5">
                       <span className="mt-0.5 rounded-full bg-primary-100 p-1.5 text-primary-800">
@@ -341,7 +432,8 @@ export default function ApplicationReview() {
                     </button>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
 

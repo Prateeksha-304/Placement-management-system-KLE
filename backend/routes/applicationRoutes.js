@@ -44,4 +44,11 @@ router.patch(
     asyncHandler(applicationController.updateStatus)
 );
 
+router.patch(
+    "/:id/withdraw",
+    authenticateToken,
+    authorizeRole("student"),
+    asyncHandler(applicationController.withdraw)
+);
+
 module.exports = router;

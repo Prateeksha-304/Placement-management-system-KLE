@@ -333,6 +333,28 @@ const applicationService = {
         }
 
         return this.getApplicationById(appId);
+    },
+
+    async withdrawApplication(appId, studentUsn) {
+        const app = await applicationRepository.findById(appId);
+        if (!app) {
+            throw httpError(404, "Application not found.");
+        }
+        if (String(app.usn).toUpperCase() !== String(studentUsn).toUpperCase()) {
+            throw httpError(403, "You can only withdraw your own application.");
+        }
+        if (app.status !== APPLICATION_STATUS.APPLIED) {
+            throw httpError(400, `Cannot withdraw an application that is already ${app.status}.`);
+        }
+
+        const drive = await driveRepository.findById(app.drive_id);
+        if (drive && (drive.status === "Closed" || driveExpirationService.isDeadlineReached(drive.application_deadline || drive.deadline))) {
+            throw httpError(400, "Cannot withdraw after the placement drive registration deadline has closed.");
+        }
+
+        const today = new Date().toISOString().split("T")[0];
+        await applicationRepository.updateStatus(appId, APPLICATION_STATUS.WITHDRAWN, "Student", today);
+        return this.getApplicationById(appId);
     }
 };
 

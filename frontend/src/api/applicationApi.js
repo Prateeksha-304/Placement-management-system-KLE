@@ -28,5 +28,10 @@ export const applicationApi = {
   async updateStatus(appId, status) {
     const res = await apiClient.patch(`/applications/${encodeURIComponent(appId)}/status`, { status });
     return res.data;
+  },
+
+  async withdraw(appId) {
+    const res = await apiClient.patch(`/applications/${encodeURIComponent(appId)}/withdraw`, {});
+    return res.data;
   }
 };

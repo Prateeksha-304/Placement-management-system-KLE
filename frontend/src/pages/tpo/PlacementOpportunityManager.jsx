@@ -88,11 +88,11 @@ export default function PlacementOpportunityManager() {
       console.error('Submit opportunity failed:', err);
     }
   };
-  const edit = job => {
-    setEditingId(job.id);
+  const populateFormFromJob = (job, isCopy = false) => {
+    setEditingId(isCopy ? null : job.id);
     setForm({
       companyId: job.companyId || companies.find(c => c.name === (job.companyName || job.company))?.id || '',
-      title: job.title || '',
+      title: isCopy ? `${job.title || ''} (Copy)` : (job.title || ''),
       packageLpa: String((Number(job.package) / 100000).toFixed(1)),
       branches: (job.branches || []).filter(b => String(b).toLowerCase() !== 'all'),
       minCGPA: String(job.minCGPA ?? ''),
@@ -102,10 +102,12 @@ export default function PlacementOpportunityManager() {
       arrivalDate: job.arrivalDate || '',
       deadline: job.deadline || '',
       description: job.description || '',
-      status: job.status || 'Active'
+      status: isCopy ? 'Active' : (job.status || 'Active')
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+  const edit = job => populateFormFromJob(job, false);
+  const duplicate = job => populateFormFromJob(job, true);
   const remove = async id => { if (window.confirm('Remove this placement opportunity?')) { try { await deleteJob(id); } catch {} } };
   return <div className="mx-auto max-w-6xl space-y-6">
     <header><h1 className="text-2xl font-bold text-gray-900">Placement opportunities</h1><p className="mt-1 text-sm text-gray-500">Publish company visits, eligibility criteria and registration deadlines for students.</p></header>
@@ -163,7 +165,7 @@ export default function PlacementOpportunityManager() {
       <div className="flex items-center justify-between gap-3 border-t border-gray-100 pt-4">{notice && <p role="status" className="text-sm font-medium text-green-700">{notice}</p>}<button className="btn btn-primary ml-auto gap-2">{editingId ? 'Save changes' : 'Publish opportunity'}</button></div>
     </form>
     <section className="space-y-4"><div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><h2 className="text-lg font-semibold text-gray-900">Published opportunities <span className="text-sm font-normal text-gray-500">({jobs.length})</span></h2><div className="relative w-full sm:max-w-sm"><input value={query} onChange={e => setQuery(e.target.value)} className="input-field" placeholder="Search company or title" /></div></div>
-      <div className="grid gap-4 md:grid-cols-2">{listed.map(job => <article key={job.id} className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"><div className="flex items-start justify-between gap-3"><div><p className="text-sm font-semibold text-indigo-700">{job.companyName || job.company}</p><h3 className="mt-1 text-lg font-bold text-gray-900">{job.title}</h3></div><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${job.status === 'Closed' || isDeadlinePassed(job.deadline) ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-green-50 text-green-700'}`}>{job.status === 'Closed' || isDeadlinePassed(job.deadline) ? 'Registration Closed' : 'Active'}</span></div><p className="mt-3 text-sm text-gray-600">{job.description}</p><div className="mt-4 grid grid-cols-2 gap-2 text-sm text-gray-600"><p>Package <b className="text-gray-900">₹{(Number(job.package || 0) / 100000).toFixed(1)} LPA</b></p><p>Minimum CGPA <b className="text-gray-900">{job.minCGPA ?? '—'}</b></p><p>Backlogs allowed <b className="text-gray-900">{job.maxBacklogs ?? '—'}</b></p><p>Min 10th / 12th <b className="text-gray-900">{(job.minSslc ?? job.min_sslc) ? `${job.minSslc ?? job.min_sslc}% / ${job.minPuc ?? job.min_puc}%` : '60% / 60%'}</b></p><p className="col-span-2">{job.arrivalDate && !isNaN(new Date(job.arrivalDate).getTime()) ? new Date(job.arrivalDate).toLocaleDateString() : 'Visit date not set'}</p></div><p className="mt-3 text-xs text-gray-500">Branches: {(job.branches || []).join(', ') || 'All branches'} · Apply by {job.deadline || '—'}</p><div className="mt-4 flex justify-end gap-2 border-t border-gray-100 pt-3"><button onClick={() => edit(job)} className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm text-indigo-700 hover:bg-indigo-50">Edit</button><button onClick={() => remove(job.id)} className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50">Remove</button></div></article>)}</div>
+      <div className="grid gap-4 md:grid-cols-2">{listed.map(job => <article key={job.id} className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"><div className="flex items-start justify-between gap-3"><div><p className="text-sm font-semibold text-indigo-700">{job.companyName || job.company}</p><h3 className="mt-1 text-lg font-bold text-gray-900">{job.title}</h3></div><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${job.status === 'Closed' || isDeadlinePassed(job.deadline) ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-green-50 text-green-700'}`}>{job.status === 'Closed' || isDeadlinePassed(job.deadline) ? 'Registration Closed' : 'Active'}</span></div><p className="mt-3 text-sm text-gray-600">{job.description}</p><div className="mt-4 grid grid-cols-2 gap-2 text-sm text-gray-600"><p>Package <b className="text-gray-900">₹{(Number(job.package || 0) / 100000).toFixed(1)} LPA</b></p><p>Minimum CGPA <b className="text-gray-900">{job.minCGPA ?? '—'}</b></p><p>Backlogs allowed <b className="text-gray-900">{job.maxBacklogs ?? '—'}</b></p><p>Min 10th / 12th <b className="text-gray-900">{(job.minSslc ?? job.min_sslc) ? `${job.minSslc ?? job.min_sslc}% / ${job.minPuc ?? job.min_puc}%` : '60% / 60%'}</b></p><p className="col-span-2">{job.arrivalDate && !isNaN(new Date(job.arrivalDate).getTime()) ? new Date(job.arrivalDate).toLocaleDateString() : 'Visit date not set'}</p></div><p className="mt-3 text-xs text-gray-500">Branches: {(job.branches || []).join(', ') || 'All branches'} · Apply by {job.deadline || '—'}</p><div className="mt-4 flex justify-end gap-2 border-t border-gray-100 pt-3"><button onClick={() => duplicate(job)} className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100">Duplicate</button><button onClick={() => edit(job)} className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm text-indigo-700 hover:bg-indigo-50">Edit</button><button onClick={() => remove(job.id)} className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50">Remove</button></div></article>)}</div>
       {!listed.length && <p className="rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center text-sm text-gray-500">No placement opportunities match this search.</p>}
     </section>
   </div>;

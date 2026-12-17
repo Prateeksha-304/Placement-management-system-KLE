@@ -5,6 +5,7 @@ import {
 } from 'recharts';
 import { useData } from '../../hooks/useData';
 import StatsCard from '../../components/common/StatsCard';
+import { exportToCsv } from '../../utils/helpers';
 
 const formatCurrency = (value) => {
   if (!value || isNaN(value)) return '₹0';
@@ -248,6 +249,17 @@ const Analytics = () => {
     return data;
   }, [selectedApps]);
 
+  const handleExportSummary = () => {
+    const headers = ['Branch', 'Total Students', 'Placed Students', 'Placement Rate (%)'];
+    const rows = branchData.map(b => [
+      b.name,
+      b.Total,
+      b.Placed,
+      b.Total ? ((b.Placed / b.Total) * 100).toFixed(1) : '0.0'
+    ]);
+    exportToCsv(`placement-analytics-summary-${new Date().toISOString().slice(0, 10)}.csv`, headers, rows);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -255,6 +267,14 @@ const Analytics = () => {
           <h1 className="text-2xl font-bold text-crimson-800">Placement Analytics</h1>
           <p className="text-sm text-gray-500">Comprehensive university placement trends, salary breakdowns, and institutional statistics.</p>
         </div>
+        <button
+          type="button"
+          onClick={handleExportSummary}
+          disabled={!branchData.length}
+          className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          Export Summary CSV
+        </button>
       </div>
       
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
