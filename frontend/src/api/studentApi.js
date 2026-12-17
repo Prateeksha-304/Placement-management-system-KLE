@@ -6,6 +6,11 @@ export const studentApi = {
     return res.data;
   },
 
+  async updateProfile(updates) {
+    const res = await apiClient.patch('/students/me', updates);
+    return res.data;
+  },
+
   async getEligibleDrives(usn) {
     const res = await apiClient.get(`/students/${encodeURIComponent(usn)}/eligible-drives`);
     return res;

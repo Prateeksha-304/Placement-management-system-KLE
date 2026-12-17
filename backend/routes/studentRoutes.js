@@ -7,6 +7,7 @@ const asyncHandler = require("../utils/asyncHandler");
 
 router.get("/me/placement-status", authenticateToken, authorizeRole("student"), asyncHandler(studentController.getPlacementStatus));
 router.get("/me", authenticateToken, authorizeRole("student"), asyncHandler(studentController.getMyProfile));
+router.patch("/me", authenticateToken, authorizeRole("student"), asyncHandler(studentController.updateMyProfile));
 
 router.get(
     "/:usn/placement-status",

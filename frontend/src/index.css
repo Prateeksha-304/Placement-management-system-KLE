@@ -190,110 +190,28 @@
   --kle-muted: #626262;
 }
 
-:root[data-theme="light"] {
-  color-scheme: light;
-  --kle-red: #bd1723;
-  --kle-red-dark: #a1101a;
-  --kle-ink: #181818;
-  --kle-paper: #ffffff;
-  --kle-page: #f7f7f7;
-  --kle-line: #e4e4e4;
-  --kle-muted: #626262;
-}
-
 html, body, #root { min-height: 100%; }
 body { background: var(--kle-page); color: var(--kle-ink); transition: background-color 160ms ease, color 160ms ease; }
 ::selection { background: #a10f19; color: #fff; }
 
-:root[data-theme="light"] [class~="bg-black"], :root[data-theme="light"] [class~="bg-[#111111]"], :root[data-theme="light"] [class~="bg-[#151515]"],
-:root[data-theme="light"] [class~="bg-[#101010]"], :root[data-theme="light"] [class~="bg-[#0c0c0c]"] { background-color: #ffffff !important; }
-:root[data-theme="light"] [class~="text-white"] { color: #181818 !important; }
-:root[data-theme="light"] [class*="text-gray-900"], :root[data-theme="light"] [class*="text-gray-800"], :root[data-theme="light"] [class*="text-gray-700"] { color: #181818 !important; }
-:root[data-theme="light"] [class*="text-gray-600"], :root[data-theme="light"] [class*="text-gray-500"], :root[data-theme="light"] [class*="text-gray-400"] { color: #626262 !important; }
-:root[data-theme="light"] [class*="text-red-"] { color: #a1101a !important; }
-:root[data-theme="light"] [class*="border-gray-"], :root[data-theme="light"] [class*="border-red-"] { border-color: #e4dada !important; }
-:root[data-theme="light"] input:not([type="checkbox"]), :root[data-theme="light"] select, :root[data-theme="light"] textarea { background-color: #fff; color: #181818; border-color: #d4d4d4; }
-:root[data-theme="light"] option { background: #fff; color: #181818; }
-:root[data-theme="light"] ::placeholder { color: #777; }
-:root[data-theme="light"] nav[aria-label="Main navigation"] { background: #fff !important; color: #181818 !important; border-bottom: 1px solid #e4e4e4; }
-:root[data-theme="light"] nav[aria-label="Main navigation"] a { color: #343434 !important; }
-:root[data-theme="light"] nav[aria-label="Main navigation"] a[aria-current="page"] { background: #fff5f5 !important; color: #a1101a !important; border-color: #bd1723 !important; }
-:root[data-theme="light"] .btn-primary, :root[data-theme="light"] .btn-danger, :root[data-theme="light"] button.bg-red-700, :root[data-theme="light"] button.bg-red-600 { color: #fff !important; }
-:root[data-theme="light"] .btn-primary, :root[data-theme="light"] .btn-danger { background-color: var(--kle-red) !important; }
-:root[data-theme="light"] button.btn-primary,
-:root[data-theme="light"] button.btn-danger,
-:root[data-theme="light"] a.btn-primary,
-:root[data-theme="light"] a.btn-danger,
-button.btn-primary,
-button.btn-danger,
-a.btn-primary,
-a.btn-danger { color: #fff !important; }
-.red-surface,
-.red-surface *,
-.red-action { color: #fff !important; }
-.red-action,
-a[class~="bg-primary-600"],
-button[class~="bg-red-600"],
-button[class~="bg-red-700"],
-button[class~="bg-red-800"] { color: #fff !important; }
-:root[data-theme="light"] .red-surface,
-:root[data-theme="light"] .red-surface *,
-:root[data-theme="light"] .red-action { color: #fff !important; }
 .header-avatar {
-  color: #fff !important;
-  background: linear-gradient(145deg, #d21d2b, #970e18);
-  border: 1px solid rgba(255, 255, 255, .72);
-  box-shadow: 0 2px 7px rgba(120, 12, 22, .24), 0 0 0 2px rgba(189, 23, 35, .12);
-  letter-spacing: .02em;
-}
-:root[data-theme="light"] .header-avatar {
-  color: #fff !important;
+  color: #fff;
   background: linear-gradient(135deg, #e32636 0%, #bd1723 58%, #95111b 100%);
   border: 2px solid #fff;
   box-shadow: 0 2px 8px rgba(149, 17, 27, .28), 0 0 0 2px #f4d7d9;
+  letter-spacing: .02em;
 }
 
-:root[data-theme="light"] [class~="bg-red-50"],
-:root[data-theme="light"] [class~="bg-red-100"] { background-color: #fff1f2 !important; }
-:root[data-theme="light"] [class~="text-red-800"],
-:root[data-theme="light"] [class~="text-red-900"] { color: #86121b !important; }
-:root[data-theme="light"] [class~="bg-red-600"],
-:root[data-theme="light"] [class~="bg-red-700"],
-:root[data-theme="light"] [class~="bg-red-800"],
-:root[data-theme="light"] [class~="bg-red-900"] { background-color: var(--kle-red) !important; }
-:root[data-theme="light"] [class~="bg-red-600"][class~="text-white"],
-:root[data-theme="light"] [class~="bg-red-700"][class~="text-white"],
-:root[data-theme="light"] [class~="bg-red-800"][class~="text-white"],
-:root[data-theme="light"] [class~="bg-red-900"][class~="text-white"],
-:root[data-theme="light"] button.bg-red-600,
-:root[data-theme="light"] button.bg-red-700,
-:root[data-theme="light"] button.bg-red-800,
-:root[data-theme="light"] button.bg-red-900 { color: #fff !important; }
-:root[data-theme="light"] [class~="bg-green-50"],
-:root[data-theme="light"] [class~="bg-green-100"],
-:root[data-theme="light"] [class~="bg-emerald-50"],
-:root[data-theme="light"] [class~="bg-emerald-100"] { background-color: #ecfdf5 !important; }
-:root[data-theme="light"] [class~="text-green-800"],
-:root[data-theme="light"] [class~="text-emerald-800"] { color: #065f46 !important; }
-:root[data-theme="light"] .application-stat-rejected {
-  background-color: #bd1723 !important;
-  border-color: #8f1019 !important;
+.application-stat-rejected {
+  background-color: #bd1723;
+  border-color: #8f1019;
   box-shadow: 0 0 0 1px #8f1019;
 }
-:root[data-theme="light"] .application-stat-rejected,
-:root[data-theme="light"] .application-stat-rejected p,
-:root[data-theme="light"] .application-stat-rejected [class*="text-"] {
-  color: #fff !important;
+.application-stat-rejected,
+.application-stat-rejected p,
+.application-stat-rejected [class*="text-"] {
+  color: #fff;
 }
-
-:root[data-theme="light"] body { background: #f6f6f7; color: #171717; }
-:root[data-theme="light"] input::placeholder,
-:root[data-theme="light"] textarea::placeholder { color: #686868; opacity: 1; }
-:root[data-theme="light"] :focus-visible { outline: 2px solid #bd1723; outline-offset: 2px; }
-:root[data-theme="light"] .card,
-:root[data-theme="light"] article.rounded-xl,
-:root[data-theme="light"] section.rounded-xl { border-color: #e5d7d8; }
-:root[data-theme="light"] button:disabled { color: #666 !important; }
 
 @media (max-width: 767px) {
   body { font-size: 15px; }
@@ -303,10 +221,58 @@ button[class~="bg-red-800"] { color: #fff !important; }
   main { overscroll-behavior-y: contain; }
 }
 
-.btn-primary, .btn-danger { background-color: var(--kle-red) !important; color: #fff !important; }
+.btn-primary, .btn-danger { background-color: var(--kle-red); color: #fff; }
 .btn-primary:hover, .btn-danger:hover { background-color: var(--kle-red-dark); }
-.btn-primary, .btn-danger, .red-action { color: #fff !important; }
-.red-surface, .red-surface * { color: #fff !important; }
-.btn-outline { color: #f06a72 !important; border-color: var(--kle-red) !important; }
-.btn-outline:hover { background-color: #291013; }
+.red-surface, .red-surface *, .red-action { color: #fff; }
+.btn-outline { color: var(--kle-red); border-color: var(--kle-red); }
+.btn-outline:hover { background-color: #fff5f5; }
 .input-field:focus { --tw-ring-color: var(--kle-red); border-color: var(--kle-red); }
+
+html.dark body {
+  background-color: #0f172a;
+  color: #f1f5f9;
+}
+
+html.dark .bg-white,
+html.dark .bg-\[\#f8f9fa\] {
+  background-color: #1e293b !important;
+}
+
+html.dark .bg-gray-50,
+html.dark .bg-gray-50\/50,
+html.dark .bg-gray-50\/70 {
+  background-color: #0f172a !important;
+}
+
+html.dark .text-gray-900,
+html.dark .text-gray-800,
+html.dark .text-gray-700 {
+  color: #f1f5f9 !important;
+}
+
+html.dark .text-gray-600,
+html.dark .text-gray-500,
+html.dark .text-gray-400 {
+  color: #94a3b8 !important;
+}
+
+html.dark .border-gray-100,
+html.dark .border-gray-200,
+html.dark .border-gray-300,
+html.dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #334155 !important;
+}
+
+html.dark input:not([type="checkbox"]),
+html.dark select,
+html.dark textarea {
+  background-color: #0f172a !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+
+html.dark .hover\:bg-gray-50:hover,
+html.dark .hover\:bg-gray-100:hover {
+  background-color: #334155 !important;
+}

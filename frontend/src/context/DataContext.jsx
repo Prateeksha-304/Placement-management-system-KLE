@@ -400,6 +400,17 @@ export const DataProvider = ({ children }) => {
     }
   };
 
+  const updateStudentProfile = async (updates) => {
+    try {
+      const updated = await studentApi.updateProfile(updates);
+      await refreshData();
+      return updated;
+    } catch (err) {
+      alert(`Failed to update profile: ${err.message}`);
+      throw err;
+    }
+  };
+
   const markNotificationRead = async (id) => {
     try {
       await notificationApi.markRead(id);
@@ -468,6 +479,7 @@ export const DataProvider = ({ children }) => {
     addApplication,
     updateApplication,
     withdrawApplication,
+    updateStudentProfile,
 
     notifications: data.notifications,
     placementHistory: data.placementHistory,

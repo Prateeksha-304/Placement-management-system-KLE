@@ -109,6 +109,31 @@ const studentService = {
 
     async getAllStudents() {
         return studentRepository.getAll();
+    },
+
+    async updateProfile(usn, updates = {}) {
+        const student = await studentRepository.findByUsn(usn);
+        if (!student) throw httpError(404, "Student record not found.");
+
+        const payload = {};
+        if (updates.phone !== undefined) {
+            const cleanPhone = String(updates.phone || "").trim();
+            if (cleanPhone && !/^[0-9+\-\s]{7,15}$/.test(cleanPhone)) {
+                throw httpError(400, "Please enter a valid phone number.");
+            }
+            payload.phone = cleanPhone || null;
+        }
+        if (updates.resume !== undefined) {
+            const cleanResume = String(updates.resume || "").trim();
+            payload.resume = cleanResume || null;
+        }
+
+        if (Object.keys(payload).length === 0) {
+            throw httpError(400, "Provide phone or resume to update.");
+        }
+
+        await studentRepository.updateProfile(usn, payload);
+        return this.getProfile(usn);
     }
 };
 

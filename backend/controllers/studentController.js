@@ -8,6 +8,11 @@ const studentController = {
         return successResponse(res, "Student profile retrieved", profile, 200);
     },
 
+    async updateMyProfile(req, res) {
+        const updated = await studentService.updateProfile(requireStudentUsn(req), req.body || {});
+        return successResponse(res, "Student profile updated", updated, 200);
+    },
+
     async getStudentByUsn(req, res) {
         const profile = await studentService.getProfile(req.params.usn);
         return successResponse(res, "Student details retrieved", profile, 200);

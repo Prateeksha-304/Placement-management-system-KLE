@@ -44,6 +44,20 @@ const studentRepository = {
             }
         });
         return response.data?.[0] || null;
+    },
+
+    async updateProfile(usn, fields) {
+        if (!usn) return null;
+        const cleanUsn = String(usn).trim();
+        const response = await supabase.patch("/students", fields, {
+            params: {
+                usn: `ilike.${cleanUsn}`
+            },
+            headers: {
+                Prefer: "return=representation"
+            }
+        });
+        return response.data?.[0] || null;
     }
 };
 

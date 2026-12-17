@@ -4,7 +4,7 @@ import { useData } from '../../hooks/useData';
 const emptyCompany = { name: '', contactEmail: '', rolesOffered: '', type: '' };
 
 export default function ManageCompanies() {
-  const { companies = [], addCompany, updateCompany, deleteCompany } = useData();
+  const { companies = [], jobs = [], applications = [], addCompany, updateCompany, deleteCompany } = useData();
   const [query, setQuery] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -15,6 +15,21 @@ export default function ManageCompanies() {
     const text = `${company.name || ''} ${company.contactEmail || ''} ${company.rolesOffered || ''} ${company.industry || ''}`;
     return text.toLowerCase().includes(query.toLowerCase());
   }), [companies, query]);
+
+  const companyFunnel = useMemo(() => {
+    const map = {};
+    companies.forEach(c => {
+      const companyDrives = jobs.filter(j => j.companyId === c.id);
+      const driveIds = new Set(companyDrives.map(j => j.id));
+      const companyApps = applications.filter(a => a.companyId === c.id || driveIds.has(a.driveId || a.jobId));
+      map[c.id] = {
+        drives: companyDrives.length,
+        applicants: companyApps.length,
+        selected: companyApps.filter(a => a.status === 'Selected').length
+      };
+    });
+    return map;
+  }, [companies, jobs, applications]);
 
   const closeModal = () => { setModalOpen(false); setEditingId(null); setForm(emptyCompany); };
   const openAdd = () => { setEditingId(null); setForm(emptyCompany); setModalOpen(true); };
@@ -63,11 +78,21 @@ export default function ManageCompanies() {
         <div className="relative w-full sm:max-w-sm"><input aria-label="Search companies" value={query} onChange={event => setQuery(event.target.value)} className="input-field" placeholder="Search name, email or role" /></div>
       </div>
       <div className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3">
-        {rows.map(company => <article key={company.id} className="rounded-xl border border-gray-200 bg-white p-4">
-          <div className="flex items-start justify-between gap-3"><div className="flex min-w-0 gap-3"><div className="min-w-0"><h2 className="truncate font-semibold text-gray-900">{company.name}</h2><p className="truncate text-sm text-gray-500">{company.contactEmail || 'No email provided'}</p></div></div><span className="rounded-full border border-gray-700 px-2 py-1 text-xs text-white-300">{company.industry || company.type || 'Type not provided'}</span></div>
-          <p className="mt-4 text-xs font-medium uppercase tracking-wide text-gray-500">Roles offered</p><p className="mt-1 text-sm text-gray-800">{company.rolesOffered || 'Not provided'}</p>
-          <div className="mt-4 flex justify-end gap-2 border-t border-gray-200 pt-3"><button type="button" onClick={() => openEdit(company)} className="inline-flex items-center gap-1 rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:border-red-700 hover:text-red-800">Edit</button><button type="button" onClick={() => remove(company)} className="btn btn-danger gap-1 px-3 py-1.5">Remove</button></div>
-        </article>)}
+        {rows.map(company => {
+          const stats = companyFunnel[company.id] || { drives: 0, applicants: 0, selected: 0 };
+          return (
+          <article key={company.id} className="hover-lift rounded-xl border border-gray-200 bg-white p-4">
+            <div className="flex items-start justify-between gap-3"><div className="flex min-w-0 gap-3"><div className="min-w-0"><h2 className="truncate font-semibold text-gray-900">{company.name}</h2><p className="truncate text-sm text-gray-500">{company.contactEmail || 'No email provided'}</p></div></div><span className="rounded-full border border-gray-300 px-2 py-1 text-xs text-gray-600">{company.industry || company.type || 'Type not provided'}</span></div>
+            <p className="mt-4 text-xs font-medium uppercase tracking-wide text-gray-500">Roles offered</p><p className="mt-1 text-sm text-gray-800">{company.rolesOffered || 'Not provided'}</p>
+            <div className="mt-4 grid grid-cols-3 gap-2 rounded-lg bg-gray-50 p-2.5 text-center">
+              <div><p className="text-sm font-bold text-gray-900">{stats.drives}</p><p className="text-[11px] text-gray-500">Drives</p></div>
+              <div><p className="text-sm font-bold text-indigo-700">{stats.applicants}</p><p className="text-[11px] text-gray-500">Applicants</p></div>
+              <div><p className="text-sm font-bold text-emerald-700">{stats.selected}</p><p className="text-[11px] text-gray-500">Selected</p></div>
+            </div>
+            <div className="mt-4 flex justify-end gap-2 border-t border-gray-200 pt-3"><button type="button" onClick={() => openEdit(company)} className="inline-flex items-center gap-1 rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:border-red-700 hover:text-red-800">Edit</button><button type="button" onClick={() => remove(company)} className="btn btn-danger gap-1 px-3 py-1.5">Remove</button></div>
+          </article>
+          );
+        })}
         {!rows.length && <p className="col-span-full py-10 text-center text-sm text-gray-500">No companies match your search.</p>}
       </div>
     </section>

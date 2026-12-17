@@ -4,12 +4,14 @@ import { useAuth } from '../../hooks/useAuth';
 import { NAV_ITEMS } from '../../utils/constants';
 import NotificationPanel from '../common/NotificationPanel';
 import { useData } from '../../hooks/useData';
+import { useTheme } from '../../hooks/useTheme';
 
 const Navbar = () => {
   const { currentUser, logout } = useAuth();
   const navigate = useNavigate();
   const [notifOpen, setNotifOpen] = useState(false);
   const { notifications } = useData();
+  const { isDark, toggleTheme } = useTheme();
   const unreadCount = notifications.filter(n => (n.userId === currentUser?.id || n.userId === 'all') && (n.userId === 'all' ? !(n.readBy || []).includes(currentUser?.id) : !n.read)).length;
   const handleLogout = () => {
     logout();
@@ -30,6 +32,14 @@ const Navbar = () => {
           </span>
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-100"
+          >
+            {isDark ? 'Light' : 'Dark'}
+          </button>
           <button onClick={() => currentUser?.role === 'student' ? navigate('/student/notifications') : setNotifOpen(true)} aria-label="Notifications" className="relative rounded-full p-2 text-gray-600 hover:bg-gray-100">
             <span className="text-xs font-medium">Notifications</span>
             {unreadCount > 0 && <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[9px] font-bold text-white ring-2 ring-white">{unreadCount > 9 ? '9+' : unreadCount}</span>}
