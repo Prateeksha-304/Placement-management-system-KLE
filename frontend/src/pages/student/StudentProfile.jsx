@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { useData } from '../../hooks/useData';
+import { checkEligibility, isDeadlinePassed } from '../../utils/helpers';
 
 const Row = ({ label, value }) => (
   <div className="grid grid-cols-[minmax(8rem,0.7fr)_1fr] gap-3 border-b border-gray-100 py-3 last:border-0">
@@ -11,10 +13,14 @@ const Row = ({ label, value }) => (
 
 export default function StudentProfile() {
   const { currentUser } = useAuth();
-  const { students = [], updateStudentProfile } = useData();
+  const { students = [], jobs = [], updateStudentProfile } = useData();
   const student = students.find(
     item => item.id === currentUser?.id || item.usn === currentUser?.usn || item.email === currentUser?.email
   ) || {};
+
+  const activeJobs = jobs.filter(job => job.status !== 'Closed' && !isDeadlinePassed(job.deadline));
+  const eligibleDriveCount = student.usn ? activeJobs.filter(job => checkEligibility(student, job)).length : 0;
+  const ineligibleDriveCount = Math.max(0, activeJobs.length - eligibleDriveCount);
 
   const [editing, setEditing] = useState(false);
   const [phone, setPhone] = useState('');
@@ -119,6 +125,32 @@ export default function StudentProfile() {
           <Row label="Placement status" value={student.placementStatus} />
           <Row label="Resume" value={student.resume || (student.resumeUploaded ? 'Uploaded' : '—')} />
         </dl>
+      </section>
+
+      <section className="rounded-xl border border-gray-200 bg-white p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-semibold text-gray-900">Active Drive Eligibility Summary</h2>
+            <p className="text-xs text-gray-500">Live academic match across currently open placement drives.</p>
+          </div>
+          <Link to="/student/jobs" className="text-xs font-semibold text-red-800 hover:underline">
+            Browse eligible drives
+          </Link>
+        </div>
+        <div className="mt-4 grid grid-cols-3 gap-3 text-center">
+          <div className="rounded-lg bg-gray-50 p-3">
+            <p className="text-lg font-bold text-gray-900">{activeJobs.length}</p>
+            <p className="text-xs text-gray-500">Open Drives</p>
+          </div>
+          <div className="rounded-lg bg-emerald-50 p-3">
+            <p className="text-lg font-bold text-emerald-700">{eligibleDriveCount}</p>
+            <p className="text-xs text-emerald-800">Eligible</p>
+          </div>
+          <div className="rounded-lg bg-gray-50 p-3">
+            <p className="text-lg font-bold text-gray-700">{ineligibleDriveCount}</p>
+            <p className="text-xs text-gray-500">Not Eligible</p>
+          </div>
+        </div>
       </section>
     </div>
   );
