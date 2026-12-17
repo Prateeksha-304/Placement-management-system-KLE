@@ -10,6 +10,7 @@ export default function ManageCompanies() {
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(emptyCompany);
   const [message, setMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
 
   const rows = useMemo(() => companies.filter(company => {
     const text = `${company.name || ''} ${company.contactEmail || ''} ${company.rolesOffered || ''} ${company.industry || ''}`;
@@ -49,19 +50,23 @@ export default function ManageCompanies() {
       type: form.type.trim()
     };
     try {
+      setErrorMessage('');
       if (editingId) await updateCompany(editingId, company);
       else await addCompany(company);
       setMessage(editingId ? 'Company details updated.' : 'Company added with separate placement drives and eligibility criteria generated for each offered role.');
       closeModal();
       window.setTimeout(() => setMessage(''), 4500);
-    } catch {
+    } catch (err) {
+      setErrorMessage(err.message || 'Failed to save company details.');
     }
   };
   const remove = async company => {
     if (window.confirm(`Remove ${company.name} from the company list?`)) {
       try {
+        setErrorMessage('');
         await deleteCompany(company.id);
-      } catch {
+      } catch (err) {
+        setErrorMessage(err.message || `Failed to remove ${company.name}.`);
       }
     }
   };
@@ -72,6 +77,7 @@ export default function ManageCompanies() {
       <button type="button" onClick={openAdd} className="btn btn-primary gap-2">Add company</button>
     </header>
     {message && <p role="status" className="rounded-lg border border-red-900 bg-black px-4 py-3 text-sm text-white">{message}</p>}
+    {errorMessage && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">{errorMessage}</p>}
     <section className="overflow-hidden rounded-xl border border-gray-200 bg-white">
       <div className="flex flex-col gap-3 border-b border-gray-200 p-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-gray-600">{rows.length} companies</p>

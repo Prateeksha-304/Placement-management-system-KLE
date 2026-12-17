@@ -10,6 +10,7 @@ export default function PlacementOpportunityManager() {
   const [editingId, setEditingId] = useState(null);
   const [query, setQuery] = useState('');
   const [notice, setNotice] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
   const [customBranch, setCustomBranch] = useState('');
   const company = companies.find(c => c.id === form.companyId);
   const listed = jobs.filter(j => `${j.companyName || j.company || ''} ${j.title || ''}`.toLowerCase().includes(query.toLowerCase()));
@@ -123,22 +124,38 @@ export default function PlacementOpportunityManager() {
     baseDate.setDate(baseDate.getDate() + 7);
     const nextDeadline = baseDate.toISOString().split('T')[0];
     try {
+      setErrorMessage('');
       await updateJob(job.id, { ...job, deadline: nextDeadline, status: 'Active' });
       setNotice(`Extended ${job.title} deadline to ${nextDeadline}.`);
       window.setTimeout(() => setNotice(''), 3500);
-    } catch {}
+    } catch (err) {
+      setErrorMessage(err.message || `Failed to extend deadline for ${job.title}.`);
+    }
   };
   const toggleDriveStatus = async job => {
     const nextStatus = job.status === 'Closed' ? 'Active' : 'Closed';
     try {
+      setErrorMessage('');
       await updateJob(job.id, { ...job, status: nextStatus });
       setNotice(`${job.title} marked as ${nextStatus}.`);
       window.setTimeout(() => setNotice(''), 3500);
-    } catch {}
+    } catch (err) {
+      setErrorMessage(err.message || `Failed to update status for ${job.title}.`);
+    }
   };
-  const remove = async id => { if (window.confirm('Remove this placement opportunity?')) { try { await deleteJob(id); } catch {} } };
+  const remove = async id => {
+    if (window.confirm('Remove this placement opportunity?')) {
+      try {
+        setErrorMessage('');
+        await deleteJob(id);
+      } catch (err) {
+        setErrorMessage(err.message || 'Failed to remove placement opportunity.');
+      }
+    }
+  };
   return <div className="mx-auto max-w-6xl space-y-6">
     <header><h1 className="text-2xl font-bold text-gray-900">Placement opportunities</h1><p className="mt-1 text-sm text-gray-500">Publish company visits, eligibility criteria and registration deadlines for students.</p></header>
+    {errorMessage && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">{errorMessage}</p>}
     <form onSubmit={submit} className="space-y-5 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
       <div className="flex items-center justify-between"><h2 className="text-lg font-semibold text-gray-900">{editingId ? 'Edit opportunity' : 'Create opportunity'}</h2>{editingId && <button type="button" onClick={reset} className="text-sm text-gray-500">Cancel edit</button>}</div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
