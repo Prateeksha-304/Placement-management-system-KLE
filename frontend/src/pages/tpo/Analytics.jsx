@@ -6,6 +6,7 @@ import {
 import { useData } from '../../hooks/useData';
 import StatsCard from '../../components/common/StatsCard';
 import { exportToCsv } from '../../utils/helpers';
+import { coordinatorApi } from '../../api/coordinatorApi';
 
 const formatCurrency = (value) => {
   if (!value || isNaN(value)) return '₹0';
@@ -97,6 +98,11 @@ const Analytics = () => {
   }, [placementHistory]);
 
   const [selectedYear, setSelectedYear] = useState('');
+  const [activities, setActivities] = useState([]);
+
+  useEffect(() => {
+    coordinatorApi.getActivityLog(15).then(setActivities).catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (yearStats.length > 0 && (!selectedYear || !yearStats.some(y => y.year === selectedYear))) {
@@ -267,14 +273,23 @@ const Analytics = () => {
           <h1 className="text-2xl font-bold text-crimson-800">Placement Analytics</h1>
           <p className="text-sm text-gray-500">Comprehensive university placement trends, salary breakdowns, and institutional statistics.</p>
         </div>
-        <button
-          type="button"
-          onClick={handleExportSummary}
-          disabled={!branchData.length}
-          className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          Export Summary CSV
-        </button>
+        <div className="no-print flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50"
+          >
+            Print / Save PDF
+          </button>
+          <button
+            type="button"
+            onClick={handleExportSummary}
+            disabled={!branchData.length}
+            className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Export Summary CSV
+          </button>
+        </div>
       </div>
       
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -633,6 +648,27 @@ const Analytics = () => {
             </tbody>
           </table>
         </div>
+      </div>
+
+      <div className="no-print bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+        <h2 className="text-lg font-semibold text-gray-800 mb-3">Recent Placement Activity</h2>
+        {activities.length > 0 ? (
+          <div className="divide-y divide-gray-100">
+            {activities.map(item => (
+              <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
+                <div>
+                  <span className="font-semibold text-gray-900">{item.actor}</span>{' '}
+                  <span className="text-gray-600">· {item.details || item.action}</span>
+                </div>
+                <span className="text-xs text-gray-400">
+                  {item.timestamp ? new Date(item.timestamp).toLocaleString() : ''}
+                </span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="py-4 text-sm text-gray-500">No recent placement activity recorded yet.</p>
+        )}
       </div>
     </div>
   );

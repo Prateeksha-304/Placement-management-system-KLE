@@ -6,6 +6,7 @@ const notificationRepository = require("../repositories/notificationRepository")
 const placementHistoryRepository = require("../repositories/placementHistoryRepository");
 const eligibilityService = require("./eligibilityService");
 const driveExpirationService = require("./driveExpirationService");
+const activityLogService = require("./activityLogService");
 const { APPLICATION_STATUS } = require("../utils/statusConstants");
 const { nextSequentialId } = require("../utils/idGenerator");
 const { httpError } = require("../utils/httpError");
@@ -332,6 +333,13 @@ const applicationService = {
             console.warn("Failed to create status update notification:", notifErr.message);
         }
 
+        activityLogService.logActivity({
+            action: "APPLICATION_STATUS_UPDATED",
+            actor: changedBy,
+            target: appId,
+            details: `${app.usn} marked as ${newStatus}`
+        });
+
         return this.getApplicationById(appId);
     },
 
@@ -354,6 +362,12 @@ const applicationService = {
 
         const today = new Date().toISOString().split("T")[0];
         await applicationRepository.updateStatus(appId, APPLICATION_STATUS.WITHDRAWN, "Student", today);
+        activityLogService.logActivity({
+            action: "APPLICATION_WITHDRAWN",
+            actor: studentUsn,
+            target: appId,
+            details: `Withdrew from drive ${app.drive_id}`
+        });
         return this.getApplicationById(appId);
     }
 };

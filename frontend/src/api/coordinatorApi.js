@@ -24,5 +24,10 @@ export const coordinatorApi = {
   async getOfficerDashboard() {
     const res = await apiClient.get('/officer/dashboard');
     return res.data;
+  },
+
+  async getActivityLog(limit = 20) {
+    const res = await apiClient.get(`/coordinator/activity?limit=${limit}`);
+    return res.data || [];
   }
 };

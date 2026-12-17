@@ -12,5 +12,6 @@ router.get("/metrics", authorizeRole("placement_coordinator"), asyncHandler(coor
 router.get("/reports", authorizeRole("placement_coordinator"), asyncHandler(coordinatorController.getReports));
 router.get("/placements", authorizeRole("placement_coordinator", "placement_officer"), asyncHandler(coordinatorController.getPlacements));
 router.patch("/placement-history/:id", authorizeRole("placement_coordinator", "placement_officer"), asyncHandler(coordinatorController.updatePlacementHistory));
+router.get("/activity", authorizeRole("placement_coordinator", "placement_officer"), asyncHandler(coordinatorController.getActivityLog));
 
 module.exports = router;

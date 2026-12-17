@@ -1,4 +1,5 @@
 const reportService = require("../services/reportService");
+const activityLogService = require("../services/activityLogService");
 const { successResponse } = require("../utils/apiResponse");
 
 const coordinatorController = {
@@ -21,7 +22,18 @@ const coordinatorController = {
         const { id } = req.params;
         const { package_lpa } = req.body;
         const updated = await reportService.updatePlacementPackage(id, package_lpa);
+        activityLogService.logActivity({
+            action: "PACKAGE_VERIFIED",
+            actor: req.user?.name || req.user?.email || "Placement Cell",
+            target: id,
+            details: `Updated verified package to ${package_lpa ?? "Unverified"} LPA`
+        });
         return successResponse(res, "Placement record package updated successfully", updated, 200);
+    },
+
+    async getActivityLog(req, res) {
+        const activities = activityLogService.getRecentActivities(req.query.limit);
+        return successResponse(res, "Placement activity log retrieved", activities, 200);
     }
 };
 

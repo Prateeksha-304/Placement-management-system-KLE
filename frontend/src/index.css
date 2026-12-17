@@ -276,3 +276,16 @@ html.dark .hover\:bg-gray-50:hover,
 html.dark .hover\:bg-gray-100:hover {
   background-color: #334155 !important;
 }
+
+@media print {
+  .sticky,
+  nav[aria-label="Main navigation"],
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
