@@ -9,6 +9,7 @@ const MyApplications = () => {
   const { currentUser } = useAuth();
   const { applications, jobs, withdrawApplication } = useData();
   const [statusFilter, setStatusFilter] = useState('All');
+  const [searchTerm, setSearchTerm] = useState('');
   const [withdrawingId, setWithdrawingId] = useState(null);
 
   const handleWithdraw = async (appId, companyName) => {
@@ -29,8 +30,15 @@ const MyApplications = () => {
         return { ...app, job };
       })
       .filter(app => statusFilter === 'All' || app.status === statusFilter)
+      .filter(app => {
+        const q = searchTerm.trim().toLowerCase();
+        if (!q) return true;
+        const company = app.job?.companyName || app.job?.company || app.companyName || '';
+        const role = app.job?.title || app.jobTitle || '';
+        return `${company} ${role}`.toLowerCase().includes(q);
+      })
       .sort((a, b) => new Date(b.appliedDate) - new Date(a.appliedDate));
-  }, [applications, jobs, currentUser, statusFilter]);
+  }, [applications, jobs, currentUser, statusFilter, searchTerm]);
 
   const allMyApps = applications.filter((app) => app.studentId === currentUser?.id || app.usn === currentUser?.usn || app.studentId === currentUser?.usn);
   const stats = {
@@ -66,7 +74,14 @@ const MyApplications = () => {
         </div>
       </div>
 
-      <div className="flex justify-end">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <input
+          type="text"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          placeholder="Search by company or role..."
+          className="input-field sm:max-w-xs"
+        />
         <div className="relative inline-block text-left">
           <select 
             value={statusFilter}
